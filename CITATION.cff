@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Se usar este software, cite-o como abaixo."
+title: "Selo verificável do Mundo Político"
+version: 0.1.0
+type: software
+authors:
+  - family-names: Flores
+    given-names: Carlos Ulisses
+    orcid: "https://orcid.org/0000-0002-6034-7765"
+license: MIT
+repository-code: "https://github.com/ulissesflores/mundo-politico-selo"
+abstract: >-
+  Registro append-only com hashes (SHA-256) do texto canônico de cada artigo
+  publicado, encadeado e carimbado com OpenTimestamps, mais um verificador de
+  um comando. Prova texto inalterado desde a data registrada; não prova que o
+  conteúdo é verdadeiro.
+keywords:
+  - provenance
+  - timestamping
+  - OpenTimestamps
+  - verification

@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest
+      # 1) integridade do registro commitado (cadeia); 2) testes
+      - run: python run_all.py
+      # registro só pode crescer: nenhuma linha antiga muda ou some
+      - name: registro append-only
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && git rev-parse HEAD~1 >/dev/null 2>&1; then
+            git show HEAD~1:registro/registro.jsonl > /tmp/antes.jsonl 2>/dev/null || : > /tmp/antes.jsonl
+            n=$(wc -l < /tmp/antes.jsonl)
+            head -n "$n" registro/registro.jsonl 2>/dev/null | cmp - /tmp/antes.jsonl
+          fi
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ruff && ruff check .
