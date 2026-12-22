@@ -9,6 +9,7 @@ Thank you for looking. This is a research repository whose published numbers are
 ```bash
 pip install pytest   # Python 3.11 or 3.12, standard library otherwise
 pip install ruff   # only for the lint step of the gate
+python3 -m pytest -q   # the tests alone
 ```
 
 ## The gate
@@ -22,7 +23,7 @@ ruff check .
 
 ## Rules
 
-1. **Every published number is asserted by a test.** If a number changes, change the test and say why in the pull request.
+1. **Every published number is asserted by a test.** If a number changes, change the test and say why in the pull request. New functionality (a script, a check) comes with a test in `tests/`, added in the same pull request; the CI runs the suite on every pull request.
 2. **Never edit a frozen file.** Frozen: `registro/registro.jsonl`, `carimbos/`. A correction goes in a dated erratum or a new version, never in place. The file `registro/registro.jsonl` is created by the first entry (until then the folder holds only `.gitkeep`).
 3. **Check the seal before and after your change** with `python3 run_all.py` (it must print `cadeia: íntegra`). The files listed as frozen are under the seal; `.github/` and the community files are outside it; if a sealed file must change, say so in the pull request, because it needs a new seal and a new version.
 4. **No private data.** No personal paths, tokens or private e-mail addresses; the author's public metadata is the only exception.

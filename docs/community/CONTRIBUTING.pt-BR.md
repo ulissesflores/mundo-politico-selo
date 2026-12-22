@@ -27,7 +27,7 @@ ruff check .
 
 ## Regras
 
-1. **Todo número publicado é verificado por um teste.** Se um número mudar, mude o teste e explique o motivo no pull request.
+1. **Todo número publicado é verificado por um teste.** Se um número mudar, mude o teste e explique o motivo no pull request. Funcionalidade nova (um script, uma verificação) vem com um teste em `tests/`, adicionado no mesmo pull request; o CI roda a suíte em todo pull request.
 2. **Nunca edite um arquivo congelado.** Congelados: `registro/registro.jsonl`, `carimbos/`. Publique qualquer correção em uma errata datada ou em uma nova versão, sem alterar o original. O arquivo `registro/registro.jsonl` nasce com a primeira entrada (até lá a pasta só tem `.gitkeep`).
 3. **Confira o selo antes e depois da sua mudança** com `python3 run_all.py` (it must print `cadeia: íntegra`). Os arquivos listados como congelados estão sob o selo; `.github/` e os arquivos da comunidade ficam fora dele; se um arquivo selado precisar mudar, diga isso no pull request, pois isso exige um selo novo e uma versão nova.
 4. **Nenhum dado privado.** Nenhum caminho pessoal, token ou e-mail privado; a exceção são só os metadados públicos do autor.
