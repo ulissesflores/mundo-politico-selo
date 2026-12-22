@@ -11,7 +11,7 @@
 
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
-![versão](https://img.shields.io/badge/version-0.1.0--beta-orange) ![licença](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependências](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
+![versão](https://img.shields.io/badge/version-0.1.1--beta-orange) ![licença](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependências](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18567/badge)](https://www.bestpractices.dev/projects/18567)
 
 </div>
@@ -41,7 +41,7 @@
 | Respostas da verificação | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Âncora do dia | Raiz de Merkle do dia, carimbada com OpenTimestamps (Bitcoin) por `carimbar.py` |
 | Execução | Python 3.11+, só biblioteca padrão; `pytest` para os testes; `ots` ou `uvx` para os carimbos |
-| Versão | 0.1.0, beta, sem release |
+| Versão | 0.1.1, beta, sem release |
 
 ## Início rápido
 
@@ -69,7 +69,7 @@ cadeia: íntegra
 NÃO REGISTRADO
 ```
 
-Sem `--html`, o mesmo comando com o endereço de um artigo publicado baixa a página, canonicaliza o trecho entre os marcadores `<!--selo:ini-->` e `<!--selo:fim-->` e o compara com o registro. Código de saída: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 cadeia quebrada (informado quando nada mais falhou). Se existir um arquivo de carimbo do dia e nem `ots` nem `uvx` estiverem instalados, o script para com um erro do Python depois de imprimir a resposta, e o código de saída passa a ser 1.
+Sem `--html`, o mesmo comando com o endereço de um artigo publicado baixa a página, canonicaliza o trecho entre os marcadores `<!--selo:ini-->` e `<!--selo:fim-->` e o compara com o registro. Código de saída: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 cadeia quebrada ou raiz do dia diferente da carimbada (informado quando nada mais falhou). Se existir um arquivo de carimbo do dia e nem `ots` nem `uvx` estiverem instalados, o script para com um erro do Python depois de imprimir a resposta, e o código de saída passa a ser 1.
 
 <p align="center">
   <picture>
@@ -111,13 +111,13 @@ As contagens de 58, 60 e 52 dígitos em 64 são uma propriedade do SHA-256 neste
 |---|---|
 | `INALTERADO` significa que o HTML canônico do texto conferido tem o hash registrado para a última versão daquele endereço; o hash do texto puro é guardado, mas não comparado | Que o artigo seja verdadeiro, equilibrado ou completo, nem que a página ficou igual entre duas checagens; nada aqui lê nem julga conteúdo |
 | Uma correção é uma nova versão com motivo não vazio e o hash da anterior; uma versão antiga é reconhecida (`DESATUALIZADO`) | Que o carimbo relatado pertença a essa versão antiga: o verificador relata o carimbo do dia da última versão registrada |
-| Uma linha editada no lugar, sem recalcular o próprio hash, é apontada pela checagem da cadeia | Que a checagem da cadeia pegue uma edição cujo hash de linha foi recalculado: a reescrita da última linha, do arquivo inteiro ou a remoção das últimas linhas passam por ela, e só a raiz do dia carimbada difere. O `verificar.py` roda `ots verify` no carimbo, mas não recalcula a raiz do dia para compará-la com `carimbos/<dia>.root` |
+| Uma linha editada no lugar, sem recalcular o próprio hash, é apontada pela checagem da cadeia | Que a checagem da cadeia pegue uma edição cujo hash de linha foi recalculado: a reescrita da última linha, do arquivo inteiro ou a remoção das últimas linhas passam por ela, e só a raiz do dia carimbada difere. O `verificar.py` recalcula a raiz do dia e a compara com `carimbos/<dia>.root` (código de saída 4 quando diferem ou o arquivo falta), e depois roda `ots verify` no carimbo; uma reescrita que também troque o arquivo `.root` só é pega por esse último passo, cujo resultado não muda a resposta |
 | `registrado_em` é escrito pelo relógio de quem registra | Que ele seja validado, nem que o portal registre todo artigo na hora da publicação: só um carimbo confirmado da raiz do dia, comparado com a raiz recalculada a partir do registro, limita quando o registro existia |
 | Edições neutras (tabela acima) não mudam o hash | Que toda reformatação seja neutra: espaço em branco entre duas tags e a ordem dos atributos podem mudá-lo, a forma canônica descarta o que filtra (como o atributo `hidden`) e não reescapa o texto, então `&lt;b&gt;` e `<b>` em um corpo dão o mesmo HTML canônico |
 | Só os nomes dos campos de metadados são conferidos com a lista branca | Que o conteúdo desses campos seja validado (uma lista de fontes, um hash, um motivo de correção) |
 | O verificador imprime o resultado de `ots verify` ao lado da sua resposta | Que o carimbo fosse válido: a resposta não depende desse resultado |
 
-Enquanto as páginas do portal não trouxerem os marcadores `<!--selo:ini-->` e `<!--selo:fim-->`, o `verificar.py` calcula o hash da página inteira e avisa; o hash pode então diferir do registrado (pendência P2 no código). As figuras e os números acima vêm de um artigo sintético e não dizem nada sobre nenhum artigo registrado.
+Enquanto as páginas do portal não trouxerem os marcadores `<!--selo:ini-->` e `<!--selo:fim-->`, o `verificar.py` calcula o hash da página inteira e avisa; o hash pode então diferir do registrado (o portal ainda não os coloca). As figuras e os números acima vêm de um artigo sintético e não dizem nada sobre nenhum artigo registrado.
 
 ## Integridade
 
@@ -136,7 +136,8 @@ A cadeia e a raiz do dia podem ser recalculadas offline por qualquer pessoa a pa
 selo/canonico.py     forma canônica e os dois hashes
 selo/registro.py     acréscimo, checagem da cadeia, raiz do dia, lista branca
 verificar.py         verificação de um artigo em um comando
-carimbar.py          grava e carimba a raiz do dia
+carimbar.py          grava e carimba a raiz do dia (só de dia UTC encerrado)
+anexo.py            guarda do CI: o registro só cresce
 run_all.py           testes, depois a checagem da cadeia
 registro/            o registro (criado pela primeira entrada)
 carimbos/            raízes do dia e suas provas OpenTimestamps
@@ -165,14 +166,14 @@ Leia o [`CONTRIBUTING.pt-BR.md`](docs/community/CONTRIBUTING.pt-BR.md) (também 
 
 ## Como citar
 
-A versão 0.1.0 é um beta sem DOI: cite o repositório e a versão. Os metadados legíveis por máquina estão em [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) e [`.zenodo.json`](.zenodo.json).
+A versão 0.1.1 é um beta sem DOI: cite o repositório e a versão. Os metadados legíveis por máquina estão em [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) e [`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @software{flores_mundo_politico_selo,
   author  = {Flores, Carlos Ulisses},
   title   = {Selo verificável do Mundo Político},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/ulissesflores/mundo-politico-selo},
   license = {MIT}
 }
@@ -180,7 +181,7 @@ A versão 0.1.0 é um beta sem DOI: cite o repositório e a versão. Os metadado
 
 ## Licença
 
-Código e documentação: [MIT](LICENSE). A marca do Codex Hash Research Laboratory é a única exceção. Veja o [`NOTICE`](NOTICE).
+Código e documentação: [MIT](LICENSE). A marca do Codex Hash Research Laboratory é uma marca da Codex Hash Ltda.: seus dois arquivos de imagem têm a licença MIT junto com o repositório, que não concede direito de usar a marca em outra obra. Veja o [`NOTICE`](NOTICE).
 
 ## Referências-âncora
 

@@ -5,8 +5,8 @@ This repository is an append-only, hash-chained public record, a set of command-
 ## What counts as a security issue here
 
 - A way to make the integrity check (`python run_all.py` (chain check)) pass on altered content, or fail on unaltered content.
-- Code in `selo/`, `verificar.py`, `carimbar.py` and `run_all.py` that executes untrusted input, writes outside the paths it documents, or overwrites a frozen file.
-- A tool the code calls that is vulnerable in a way that matters here: the code uses only the Python standard library, `pytest` and `ruff` run only the tests and the lint, and `ots` (the OpenTimestamps client) runs only in `carimbar.py`.
+- Code in `selo/`, `verificar.py`, `carimbar.py`, `anexo.py` and `run_all.py` that executes untrusted input, writes outside the paths it documents, or overwrites a frozen file.
+- A tool the code calls that is vulnerable in a way that matters here: the code uses only the Python standard library, `pytest` and `ruff` run only the tests and the lint, and `ots` (the OpenTimestamps client) runs only in `carimbar.py` and `verificar.py`.
 - Personal or secret data that was published by mistake.
 
 Scientific or editorial disagreements (a wrong assumption, a mis-stated result) are not security issues; open a public

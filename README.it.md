@@ -11,7 +11,7 @@
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
 
-![versione](https://img.shields.io/badge/version-0.1.0--beta-orange) ![licenza](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dipendenze](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
+![versione](https://img.shields.io/badge/version-0.1.1--beta-orange) ![licenza](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dipendenze](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18567/badge)](https://www.bestpractices.dev/projects/18567)
 
 </div>
@@ -41,7 +41,7 @@
 | Risposte della verifica | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Àncora del giorno | Radice di Merkle del giorno, con marca temporale OpenTimestamps (Bitcoin) apposta da `carimbar.py` |
 | Esecuzione | Python 3.11+, solo libreria standard; `pytest` per i test; `ots` o `uvx` per le marche temporali |
-| Versione | 0.1.0, beta, nessuna release |
+| Versione | 0.1.1, beta, nessuna release |
 
 ## Avvio rapido
 
@@ -69,7 +69,7 @@ cadeia: íntegra
 NÃO REGISTRADO
 ```
 
-Senza `--html`, lo stesso comando con l'indirizzo di un articolo pubblicato scarica la pagina, canonicalizza il tratto tra i marcatori `<!--selo:ini-->` e `<!--selo:fim-->` e lo confronta con il registro. Codice di uscita: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 catena rotta (riportato quando nient'altro è fallito). Se esiste un file di marca temporale del giorno e non sono installati né `ots` né `uvx`, lo script si ferma con un errore di Python dopo aver stampato la risposta, e il suo codice di uscita è allora 1.
+Senza `--html`, lo stesso comando con l'indirizzo di un articolo pubblicato scarica la pagina, canonicalizza il tratto tra i marcatori `<!--selo:ini-->` e `<!--selo:fim-->` e lo confronta con il registro. Codice di uscita: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 catena rotta o radice del giorno diversa da quella con marca temporale (riportato quando nient'altro è fallito). Se esiste un file di marca temporale del giorno e non sono installati né `ots` né `uvx`, lo script si ferma con un errore di Python dopo aver stampato la risposta, e il suo codice di uscita è allora 1.
 
 <p align="center">
   <picture>
@@ -111,13 +111,13 @@ I conteggi di 58, 60 e 52 cifre su 64 sono una proprietà di SHA-256 su questo s
 |---|---|
 | `INALTERADO` significa che l'HTML canonico del testo controllato ha l'hash registrato per l'ultima versione di quell'indirizzo; l'hash del testo semplice è conservato, ma non confrontato | Che l'articolo sia vero, equilibrato o completo, né che la pagina sia rimasta uguale tra due controlli; qui nulla legge né giudica il contenuto |
 | Una correzione è una nuova versione con motivo non vuoto e l'hash della precedente; una versione vecchia è riconosciuta (`DESATUALIZADO`) | Che la marca temporale riportata appartenga a quella versione vecchia: il verificatore riporta la marca temporale del giorno dell'ultima versione registrata |
-| Una riga modificata sul posto, senza ricalcolare il proprio hash, è segnalata dal controllo della catena | Che il controllo della catena individui una modifica il cui hash di riga è stato ricalcolato: la riscrittura dell'ultima riga, dell'intero file o la rimozione delle ultime righe lo superano, e differisce solo la radice del giorno con marca temporale. `verificar.py` esegue `ots verify` sulla marca temporale, ma non ricalcola la radice del giorno per confrontarla con `carimbos/<giorno>.root` |
+| Una riga modificata sul posto, senza ricalcolare il proprio hash, è segnalata dal controllo della catena | Che il controllo della catena individui una modifica il cui hash di riga è stato ricalcolato: la riscrittura dell'ultima riga, dell'intero file o la rimozione delle ultime righe lo superano, e differisce solo la radice del giorno con marca temporale. `verificar.py` ricalcola la radice del giorno e la confronta con `carimbos/<giorno>.root` (codice di uscita 4 quando differiscono o il file manca), poi esegue `ots verify` sulla marca temporale; una riscrittura che sostituisca anche il file `.root` è individuata solo da quest'ultimo passo, il cui esito non cambia la risposta |
 | `registrado_em` è scritto dall'orologio di chi registra | Che sia validato, né che il portale registri ogni articolo al momento della pubblicazione: solo una marca temporale confermata della radice del giorno, confrontato con la radice ricalcolata dal registro, limita quando il registro esisteva |
 | Le modifiche neutre (tabella sopra) non cambiano l'hash | Che ogni riformattazione sia neutra: lo spazio bianco tra due tag e l'ordine degli attributi possono cambiarlo, la forma canonica scarta ciò che filtra (come l'attributo `hidden`) e non ri-esegue l'escape del testo, quindi `&lt;b&gt;` e `<b>` in un corpo danno lo stesso HTML canonico |
 | Solo i nomi dei campi di metadati sono controllati con l'elenco dei campi consentiti | Che il contenuto di quei campi sia validato (un elenco di fonti, un hash, un motivo di correzione) |
 | Il verificatore stampa l'esito di `ots verify` accanto alla sua risposta | Che la marca temporale fosse valida: la risposta non dipende da quell'esito |
 
-Finché le pagine del portale non portano i marcatori `<!--selo:ini-->` e `<!--selo:fim-->`, `verificar.py` calcola l'hash dell'intera pagina e lo segnala; l'hash può allora differire da quello registrato (punto aperto P2 nel codice). Le figure e i numeri qui sopra vengono da un articolo sintetico e non dicono nulla su nessun articolo registrato.
+Finché le pagine del portale non portano i marcatori `<!--selo:ini-->` e `<!--selo:fim-->`, `verificar.py` calcola l'hash dell'intera pagina e lo segnala; l'hash può allora differire da quello registrato (il portale non li aggiunge ancora). Le figure e i numeri qui sopra vengono da un articolo sintetico e non dicono nulla su nessun articolo registrato.
 
 ## Integrità
 
@@ -136,7 +136,8 @@ La catena e la radice del giorno possono essere ricalcolate offline da chiunque 
 selo/canonico.py     forma canonica e i due hash
 selo/registro.py     aggiunta, controllo della catena, radice del giorno, elenco dei campi consentiti
 verificar.py         verifica di un articolo con un comando
-carimbar.py          scrive la radice del giorno e ne ottiene la marca
+carimbar.py          scrive la radice del giorno e ne ottiene la marca (solo di un giorno UTC concluso)
+anexo.py            guardia della CI: il registro può solo crescere
 run_all.py           test, poi il controllo della catena
 registro/            il registro (creato dalla prima voce)
 carimbos/            radici del giorno e le loro prove OpenTimestamps
@@ -165,14 +166,14 @@ Legga il [`CONTRIBUTING.it.md`](docs/community/CONTRIBUTING.it.md) (anche in [En
 
 ## Come citare
 
-La versione 0.1.0 è una beta senza DOI: citi il repository e la versione. I metadati leggibili da macchina sono in [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) e [`.zenodo.json`](.zenodo.json).
+La versione 0.1.1 è una beta senza DOI: citi il repository e la versione. I metadati leggibili da macchina sono in [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) e [`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @software{flores_mundo_politico_selo,
   author  = {Flores, Carlos Ulisses},
   title   = {Selo verificável do Mundo Político},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/ulissesflores/mundo-politico-selo},
   license = {MIT}
 }
@@ -180,7 +181,7 @@ La versione 0.1.0 è una beta senza DOI: citi il repository e la versione. I met
 
 ## Licenza
 
-Codice e documentazione: [MIT](LICENSE). Il marchio del Codex Hash Research Laboratory è l'unica eccezione. Si veda il [`NOTICE`](NOTICE).
+Codice e documentazione: [MIT](LICENSE). Il marchio del Codex Hash Research Laboratory è un marchio di Codex Hash Ltda.: i suoi due file immagine hanno la licenza MIT insieme al repository, che non concede il diritto di usare il marchio per un'altra opera. Si veda il [`NOTICE`](NOTICE).
 
 ## Riferimenti di ancoraggio
 

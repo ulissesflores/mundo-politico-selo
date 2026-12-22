@@ -21,7 +21,15 @@ Roda os testes (fixtures sintéticas) e confere a cadeia do registro.
 python3 verificar.py <URL-do-artigo>
 ```
 
-Baixa a página, canonicaliza, compara com o registro e roda `ots verify` na raiz do dia. Precisa de rede e do cliente `ots` (ou `uvx`).
+Baixa a página, canonicaliza, compara com o registro, recalcula a raiz do dia da última versão, a do dia da versão que a página mostra e a de todo dia com carimbo, e as compara com `carimbos/<dia>.root` (código de saída 4 se diferem ou se o arquivo falta) e roda `ots verify` no carimbo. Precisa de rede e do cliente `ots` (ou `uvx`).
+
+## Guarda do registro (CI)
+
+```bash
+python3 anexo.py <commit-base>
+```
+
+Falha se uma linha antiga de `registro/registro.jsonl` mudou ou sumiu, ou se um `carimbos/*.root` existente foi alterado ou removido. O CI roda isso com o histórico inteiro (`fetch-depth: 0`) contra a base do pull request ou contra o commit anterior do envio. Os arquivos `.ots` podem mudar: `ots upgrade` os reescreve quando o Bitcoin confirma.
 
 ## O que NÃO pode ser re-rodado
 

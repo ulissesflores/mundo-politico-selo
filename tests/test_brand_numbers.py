@@ -340,6 +340,12 @@ class TestVerificadorComoODizOReadme(unittest.TestCase):
         (repo / "registro").mkdir()
         return repo
 
+    def _grava_raiz(self, repo: Path, dia: str) -> None:
+        """Write the stamped day root the verifier compares with (the stamp itself is not needed)."""
+        raiz = raiz_do_dia(dia, repo / "registro" / "registro.jsonl")
+        (repo / "carimbos").mkdir(exist_ok=True)
+        (repo / "carimbos" / f"{dia}.root").write_text(f"{raiz}\n", encoding="utf-8")
+
     def test_verdicts_and_exit_codes(self) -> None:
         for v in VERDICTS:
             self.assertIn(v, (RAIZ / "verificar.py").read_text(encoding="utf-8"))
@@ -357,6 +363,7 @@ class TestVerificadorComoODizOReadme(unittest.TestCase):
                 repo / "registro" / "registro.jsonl",
                 "2026-01-01T00:00:00Z",
             )
+            self._grava_raiz(repo, "2026-01-01")
             rc, out = self._roda(repo, url, sample)
             self.assertEqual(rc, 0)
             self.assertIn("INALTERADO desde 2026-01-01T00:00:00Z", out)
@@ -369,6 +376,7 @@ class TestVerificadorComoODizOReadme(unittest.TestCase):
                 repo / "registro" / "registro.jsonl",
                 "2026-01-02T00:00:00Z",
             )
+            self._grava_raiz(repo, "2026-01-02")
             rc, out = self._roda(repo, url, sample)
             self.assertEqual(rc, 3)
             self.assertIn("DESATUALIZADO", out)

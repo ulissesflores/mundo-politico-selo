@@ -9,9 +9,9 @@ import urllib.request
 from pathlib import Path
 
 from selo.canonico import hashes
-from selo.registro import RAIZ, buscar, conferir_cadeia
+from selo.registro import RAIZ, buscar, conferir_cadeia, conferir_raiz, dias_carimbados
 
-# Corpo do artigo = o que está entre estes marcadores no portal (ajustar ao HTML real: pendência P2).
+# Corpo do artigo = o que está entre estes marcadores no portal (as páginas do portal ainda não os trazem).
 INI, FIM = "<!--selo:ini-->", "<!--selo:fim-->"
 
 
@@ -47,6 +47,17 @@ def main(alvo: str, arquivo: str | None) -> int:
         print(f"ALTERADO (registrado {ultima['html_sha256'][:16]}…, página {h['html_sha256'][:16]}…)")
         rc = 1
     dia = ultima["registrado_em"][:10]
+    # dias a conferir: o da última versão, o da versão que a página mostra e todo dia com carimbo
+    achada = next((v for v in versoes if h["html_sha256"] == v["html_sha256"]), ultima)
+    nomeados = sorted({dia, achada["registrado_em"][:10]})
+    for d in sorted(set(nomeados) | set(dias_carimbados())):
+        motivo = conferir_raiz(d)
+        if motivo is None:
+            if d in nomeados:
+                print(f"raiz do dia {d}: confere com carimbos/{d}.root")
+        else:
+            print(f"raiz do dia {d}: NÃO CONFERE ({motivo})")
+            erros.append(motivo)
     ots_file = RAIZ / "carimbos" / f"{dia}.root.ots"
     if ots_file.exists():
         ots = [shutil.which("ots")] if shutil.which("ots") else ["uvx", "--from", "opentimestamps-client", "ots"]

@@ -11,7 +11,7 @@
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · **עברית**
 
-![גרסה](https://img.shields.io/badge/version-0.1.0--beta-orange) ![רישיון](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![תלויות](https://img.shields.io/badge/runtime-standard_library_only-success) ![רישום](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
+![גרסה](https://img.shields.io/badge/version-0.1.1--beta-orange) ![רישיון](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![תלויות](https://img.shields.io/badge/runtime-standard_library_only-success) ![רישום](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18567/badge)](https://www.bestpractices.dev/projects/18567)
 
 </div>
@@ -43,7 +43,7 @@
 | תשובות הבדיקה | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | עיגון יומי | שורש Merkle יומי, מוחתם ב-OpenTimestamps (Bitcoin) על ידי `carimbar.py` |
 | הרצה | Python 3.11+, ספרייה סטנדרטית בלבד; `pytest` לבדיקות; `ots` או `uvx` לחותמות זמן |
-| גרסה | 0.1.0, בטא, טרם פורסמה מהדורה |
+| גרסה | 0.1.1, בטא, טרם פורסמה מהדורה |
 
 ## התחלה מהירה
 
@@ -71,7 +71,7 @@ cadeia: íntegra
 NÃO REGISTRADO
 ```
 
-בלי `--html`, אותה פקודה עם כתובת של מאמר שפורסם מורידה את הדף, ממירה לצורה קנונית את הקטע שבין הסימנים `<!--selo:ini-->` ו-`<!--selo:fim-->` ומשווה אותו לרישום. קוד יציאה: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 שרשרת שבורה (מדווח כשלא אירע כשל אחר). אם קיים קובץ חותמת זמן של היום ואף אחד מהכלים `ots` ו-`uvx` אינו מותקן, הסקריפט נעצר בשגיאת Python אחרי הדפסת התשובה, ובמקרה זה קוד היציאה הוא 1.
+בלי `--html`, אותה פקודה עם כתובת של מאמר שפורסם מורידה את הדף, ממירה לצורה קנונית את הקטע שבין הסימנים `<!--selo:ini-->` ו-`<!--selo:fim-->` ומשווה אותו לרישום. קוד יציאה: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 שרשרת שבורה או שורש יום השונה מהמוחתם (מדווח כשלא אירע כשל אחר). אם קיים קובץ חותמת זמן של היום ואף אחד מהכלים `ots` ו-`uvx` אינו מותקן, הסקריפט נעצר בשגיאת Python אחרי הדפסת התשובה, ובמקרה זה קוד היציאה הוא 1.
 
 <p align="center">
   <picture>
@@ -121,13 +121,13 @@ NÃO REGISTRADO
 |---|---|
 | `INALTERADO` פירושו שה-hash של ה-HTML הקנוני של הטקסט שנבדק זהה ל-hash שנרשם לגרסה האחרונה של אותה כתובת; ה-hash של הטקסט הפשוט נשמר אך אינו מושווה | שתוכן המאמר נכון, מאוזן או שלם, או שהדף נשאר זהה בין שתי בדיקות; דבר כאן אינו קורא או שופט תוכן |
 | תיקון הוא גרסה חדשה עם נימוק שאינו ריק וה-hash של הקודמת; גרסה קודמת מזוהה (`DESATUALIZADO`) | שחותמת הזמן המדווחת שייכת לאותה גרסה קודמת: המאמת מדווח על חותמת הזמן של יום הגרסה הרשומה האחרונה |
-| שורה ששונתה ישירות בקובץ, בלי לחשב מחדש את ה-hash שלה, מסומנת בבדיקת השרשרת | שבדיקת השרשרת תזהה שינוי שה-hash של שורתה חושב מחדש: שכתוב של השורה האחרונה, של כל הקובץ, או הסרה של השורות האחרונות אינם גורמים לבדיקת השרשרת להיכשל, ורק שורש היום המוחתם שונה. ‏`verificar.py` מריץ `ots verify` על חותמת הזמן, אך אינו מחשב מחדש את שורש היום כדי להשוות אותו ל-`carimbos/<YYYY-MM-DD>.root` |
+| שורה ששונתה ישירות בקובץ, בלי לחשב מחדש את ה-hash שלה, מסומנת בבדיקת השרשרת | שבדיקת השרשרת תזהה שינוי שה-hash של שורתה חושב מחדש: שכתוב של השורה האחרונה, של כל הקובץ, או הסרה של השורות האחרונות אינם גורמים לבדיקת השרשרת להיכשל, ורק שורש היום המוחתם שונה. ‏`verificar.py` כן מחשב מחדש את שורש היום ומשווה אותו ל-`carimbos/<YYYY-MM-DD>.root` (קוד יציאה 4 כשהם שונים או שהקובץ חסר), ואחר כך מריץ `ots verify` על חותמת הזמן; שכתוב שמחליף גם את קובץ ה-`.root` נתפס רק בשלב האחרון הזה, שתוצאתו אינה משנה את התשובה |
 | `registrado_em` נקבע לפי השעון של המערכת שמבצעת את הרישום | שהוא מאומת, או שהפורטל רושם כל מאמר בעת הפרסום: רק חותמת זמן מאושרת של השורש היומי, לאחר השוואתו לשורש שחושב מחדש מהרישום, מאפשרת לקבוע מועד שעד אליו הרישום כבר היה קיים |
 | עריכות ניטרליות (הטבלה למעלה) אינן משנות את ה-hash | שכל שינוי עיצוב ניטרלי: תווי רווח בין שני תגים וסדר התכונות יכולים לשנות אותו, הצורה הקנונית משמיטה את מה שהיא מסננת (כמו התכונה `hidden`) ואינה מבצעת escape מחדש לטקסט, ולכן `&lt;b&gt;` ו-`<b>` בגוף נותנים אותו HTML קנוני |
 | רק שמות שדות המטא-נתונים נבדקים מול רשימת השדות המותרים | שתוכן השדות האלה מאומת (רשימת מקורות, hash, סיבת תיקון) |
 | המאמת מדפיס את תוצאת `ots verify` לצד תשובתו | שחותמת הזמן הייתה תקפה: התשובה אינה תלויה בתוצאה הזאת |
 
-כל עוד דפי הפורטל אינם נושאים את הסימנים `<!--selo:ini-->` ו-`<!--selo:fim-->`, ‏`verificar.py` מחשב hash של הדף כולו ומודיע על כך; ה-hash עשוי אז להיות שונה מהרשום (פריט פתוח P2 בקוד). האיורים והמספרים שלמעלה נובעים ממאמר סינתטי ואינם אומרים דבר על אף מאמר רשום.
+כל עוד דפי הפורטל אינם נושאים את הסימנים `<!--selo:ini-->` ו-`<!--selo:fim-->`, ‏`verificar.py` מחשב hash של הדף כולו ומודיע על כך; ה-hash עשוי אז להיות שונה מהרשום (הפורטל עדיין אינו מוסיף אותם). האיורים והמספרים שלמעלה נובעים ממאמר סינתטי ואינם אומרים דבר על אף מאמר רשום.
 
 ## שלמות
 
@@ -146,7 +146,8 @@ ots verify carimbos/<YYYY-MM-DD>.root.ots   # רק כשקיימת חותמת ז�
 selo/canonico.py     צורה קנונית ושני ערכי ה-hash
 selo/registro.py     הוספה, בדיקת שרשרת, שורש היום, רשימה מותרת
 verificar.py         בדיקת מאמר בפקודה אחת
-carimbar.py          כותב ומחתים את שורש היום
+carimbar.py          כותב ומחתים את שורש היום (רק של יום UTC שהסתיים)
+anexo.py            שומר ה-CI: הרישום רק גדל
 run_all.py           בדיקות, ואחר כך בדיקת השרשרת
 registro/            הרישום (נוצר על ידי הרשומה הראשונה)
 carimbos/            שורשי יום והוכחות OpenTimestamps שלהם
@@ -175,14 +176,14 @@ docs/adr/            החלטות; ב-docs/community/ התרגומים של קו
 
 ## ציטוט
 
-גרסה 0.1.0 היא בטא ללא DOI: צטטו את המאגר ואת הגרסה. המטא-נתונים הקריאים למכונה נמצאים ב-[`CITATION.cff`](CITATION.cff), ‏[`codemeta.json`](codemeta.json) ו-[`.zenodo.json`](.zenodo.json).
+גרסה 0.1.1 היא בטא ללא DOI: צטטו את המאגר ואת הגרסה. המטא-נתונים הקריאים למכונה נמצאים ב-[`CITATION.cff`](CITATION.cff), ‏[`codemeta.json`](codemeta.json) ו-[`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @software{flores_mundo_politico_selo,
   author  = {Flores, Carlos Ulisses},
   title   = {Selo verificável do Mundo Político},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/ulissesflores/mundo-politico-selo},
   license = {MIT}
 }
@@ -190,7 +191,7 @@ docs/adr/            החלטות; ב-docs/community/ התרגומים של קו
 
 ## רישיון
 
-קוד ותיעוד: [MIT](LICENSE). הסימן של Codex Hash Research Laboratory הוא היוצא מן הכלל היחיד. ראו את [`NOTICE`](NOTICE).
+קוד ותיעוד: [MIT](LICENSE). הסימן של Codex Hash Research Laboratory הוא סימן של Codex Hash Ltda.: שני קובצי התמונה שלו ברישיון MIT יחד עם המאגר, שאינו מעניק זכות להשתמש בסימן ביצירה אחרת. ראו את [`NOTICE`](NOTICE).
 
 ## מקורות יסוד
 
