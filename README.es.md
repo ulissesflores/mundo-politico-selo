@@ -11,7 +11,7 @@
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
 
-![versión](https://img.shields.io/badge/version-0.1.0--beta-orange) ![licencia](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependencias](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
+![versión](https://img.shields.io/badge/version-0.1.1--beta-orange) ![licencia](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependencias](https://img.shields.io/badge/runtime-standard_library_only-success) ![registro](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18567/badge)](https://www.bestpractices.dev/projects/18567)
 
 </div>
@@ -41,7 +41,7 @@
 | Respuestas de la verificación | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Ancla del día | Raíz de Merkle del día, con sello de tiempo de OpenTimestamps (Bitcoin) puesto por `carimbar.py` |
 | Ejecución | Python 3.11+, solo biblioteca estándar; `pytest` para las pruebas; `ots` o `uvx` para los sellos de tiempo |
-| Versión | 0.1.0, beta, sin release |
+| Versión | 0.1.1, beta, sin release |
 
 ## Inicio rápido
 
@@ -69,7 +69,7 @@ cadeia: íntegra
 NÃO REGISTRADO
 ```
 
-Sin `--html`, el mismo comando con la dirección de un artículo publicado descarga la página, canonicaliza el tramo entre los marcadores `<!--selo:ini-->` y `<!--selo:fim-->` y lo compara con el registro. Código de salida: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 cadena rota (se informa cuando nada más falló). Si existe un archivo de sello de tiempo del día y no está instalado ni `ots` ni `uvx`, el script se detiene con un error de Python después de imprimir la respuesta, y su código de salida pasa a ser 1.
+Sin `--html`, el mismo comando con la dirección de un artículo publicado descarga la página, canonicaliza el tramo entre los marcadores `<!--selo:ini-->` y `<!--selo:fim-->` y lo compara con el registro. Código de salida: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 cadena rota o raíz del día distinta de la sellada (se informa cuando nada más falló). Si existe un archivo de sello de tiempo del día y no está instalado ni `ots` ni `uvx`, el script se detiene con un error de Python después de imprimir la respuesta, y su código de salida pasa a ser 1.
 
 <p align="center">
   <picture>
@@ -111,13 +111,13 @@ Los recuentos de 58, 60 y 52 dígitos de 64 son una propiedad de SHA-256 en este
 |---|---|
 | `INALTERADO` significa que el HTML canónico del texto comprobado tiene el hash registrado para la última versión de esa dirección; el hash del texto plano se guarda, pero no se compara | Que el artículo sea verdadero, equilibrado o completo, ni que la página siguiera igual entre dos comprobaciones; nada aquí lee ni juzga el contenido |
 | Una corrección es una nueva versión con motivo no vacío y el hash de la anterior; una versión antigua se reconoce (`DESATUALIZADO`) | Que el sello de tiempo informado pertenezca a esa versión antigua: el verificador informa del sello de tiempo del día de la última versión registrada |
-| Una línea editada in situ, sin recalcular su propio hash, la señala la comprobación de la cadena | Que la comprobación de la cadena detecte una edición cuyo hash de línea se recalculó: la reescritura de la última línea, de todo el archivo o la eliminación de las últimas líneas la superan, y solo difiere la raíz del día sellada. `verificar.py` ejecuta `ots verify` sobre el sello de tiempo, pero no recalcula la raíz del día para compararla con `carimbos/<día>.root` |
+| Una línea editada in situ, sin recalcular su propio hash, la señala la comprobación de la cadena | Que la comprobación de la cadena detecte una edición cuyo hash de línea se recalculó: la reescritura de la última línea, de todo el archivo o la eliminación de las últimas líneas la superan, y solo difiere la raíz del día sellada. `verificar.py` sí recalcula la raíz del día y la compara con `carimbos/<día>.root` (código de salida 4 cuando difieren o falta el archivo), y después ejecuta `ots verify` sobre el sello de tiempo; una reescritura que también reemplace el archivo `.root` solo la detecta ese último paso, cuyo resultado no cambia la respuesta |
 | `registrado_em` lo escribe el reloj de quien registra | Que se valide, ni que el portal registre todos los artículos en el momento de la publicación: solo un sello de tiempo confirmado de la raíz del día, comparado con la raíz recalculada a partir del registro, acota cuándo existía el registro |
 | Las ediciones neutras (tabla de arriba) no cambian el hash | Que todo reformateo sea neutro: el espacio en blanco entre dos etiquetas y el orden de los atributos pueden cambiarlo, la forma canónica descarta lo que filtra (como el atributo `hidden`) y no reescapa el texto, así que `&lt;b&gt;` y `<b>` en un cuerpo dan el mismo HTML canónico |
 | Solo los nombres de los campos de metadatos se comprueban con la lista blanca | Que el contenido de esos campos se valide (una lista de fuentes, un hash, un motivo de corrección) |
 | El verificador imprime el resultado de `ots verify` junto a su respuesta | Que el sello de tiempo fuera válido: la respuesta no depende de ese resultado |
 
-Mientras las páginas del portal no lleven los marcadores `<!--selo:ini-->` y `<!--selo:fim-->`, `verificar.py` calcula el hash de la página entera y lo avisa; entonces el hash puede diferir del registrado (asunto abierto P2 en el código). Las figuras y los números de arriba salen de un artículo sintético y no dicen nada sobre ningún artículo registrado.
+Mientras las páginas del portal no lleven los marcadores `<!--selo:ini-->` y `<!--selo:fim-->`, `verificar.py` calcula el hash de la página entera y lo avisa; entonces el hash puede diferir del registrado (el portal aún no los añade). Las figuras y los números de arriba salen de un artículo sintético y no dicen nada sobre ningún artículo registrado.
 
 ## Integridad
 
@@ -136,7 +136,8 @@ La cadena y la raíz del día pueden recalcularse sin conexión por cualquiera a
 selo/canonico.py     forma canónica y los dos hashes
 selo/registro.py     adición, comprobación de la cadena, raíz del día, lista blanca
 verificar.py         verificación de un artículo con un comando
-carimbar.py          escribe y sella la raíz del día
+carimbar.py          escribe y sella la raíz del día (solo de un día UTC terminado)
+anexo.py            guarda del CI: el registro solo crece
 run_all.py           pruebas, luego la comprobación de la cadena
 registro/            el registro (lo crea la primera entrada)
 carimbos/            raíces del día y sus pruebas OpenTimestamps
@@ -165,14 +166,14 @@ Lea el [`CONTRIBUTING.es.md`](docs/community/CONTRIBUTING.es.md) (también en [E
 
 ## Cómo citar
 
-La versión 0.1.0 es una beta sin DOI: cite el repositorio y la versión. Los metadatos legibles por máquina están en [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) y [`.zenodo.json`](.zenodo.json).
+La versión 0.1.1 es una beta sin DOI: cite el repositorio y la versión. Los metadatos legibles por máquina están en [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) y [`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @software{flores_mundo_politico_selo,
   author  = {Flores, Carlos Ulisses},
   title   = {Selo verificável do Mundo Político},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/ulissesflores/mundo-politico-selo},
   license = {MIT}
 }
@@ -180,7 +181,7 @@ La versión 0.1.0 es una beta sin DOI: cite el repositorio y la versión. Los me
 
 ## Licencia
 
-Código y documentación: [MIT](LICENSE). La marca del Codex Hash Research Laboratory es la única excepción. Véase el [`NOTICE`](NOTICE).
+Código y documentación: [MIT](LICENSE). La marca del Codex Hash Research Laboratory es una marca de Codex Hash Ltda.: sus dos archivos de imagen tienen la licencia MIT junto con el repositorio, que no concede derecho a usar la marca en otra obra. Véase el [`NOTICE`](NOTICE).
 
 ## Referencias ancla
 

@@ -18,7 +18,8 @@ CAMPOS = {"url", "video_id", "publicado_em", "fontes", "prompt_id", "prompt_sha2
 def _linhas(caminho: Path) -> list[dict]:
     if not caminho.exists():
         return []
-    return [json.loads(x) for x in caminho.read_text(encoding="utf-8").splitlines() if x.strip()]
+    # só "\n" separa linhas: splitlines() também quebraria em U+2028 dentro de um campo
+    return [json.loads(x) for x in caminho.read_text(encoding="utf-8").split("\n") if x.strip()]
 
 
 def hash_linha(linha: dict) -> str:
@@ -75,6 +76,35 @@ def raiz_do_dia(dia: str, caminho: Path = REGISTRO) -> str | None:
             nivel.append(nivel[-1])
         nivel = [sha256(nivel[i] + nivel[i + 1]) for i in range(0, len(nivel), 2)]
     return nivel[0]
+
+
+def conferir_raiz(dia: str, raizes: Path | None = None, caminho: Path = REGISTRO) -> str | None:
+    """Compara a raiz do dia recalculada do registro com a gravada em ``carimbos/<dia>.root``.
+
+    Devolve ``None`` se conferem; senão, o motivo (arquivo ausente ou raiz diferente).
+    """
+    pasta = raizes if raizes is not None else RAIZ / "carimbos"
+    esperada = raiz_do_dia(dia, caminho)
+    if esperada is None:
+        return f"nenhuma linha registrada em {dia}"
+    arq = pasta / f"{dia}.root"
+    if not arq.exists():
+        return f"{arq.name} ausente"
+    gravada = arq.read_text(encoding="utf-8").strip()
+    if gravada != esperada:
+        return f"raiz recalculada {esperada[:16]}… difere da carimbada {gravada[:16]}…"
+    return None
+
+
+def dias_carimbados(raizes: Path | None = None) -> list[str]:
+    """Dias (AAAA-MM-DD) que têm um arquivo ``carimbos/<dia>.root``."""
+    pasta = raizes if raizes is not None else RAIZ / "carimbos"
+    return sorted(x.name[: -len(".root")] for x in pasta.glob("*.root"))
+
+
+def so_cresceu(antes: str | bytes, depois: str | bytes) -> bool:
+    """O conteúdo novo do registro começa, byte a byte, pelo antigo (só acrescentou linhas)."""
+    return depois.startswith(antes)
 
 
 def buscar(url: str, caminho: Path = REGISTRO) -> list[dict]:

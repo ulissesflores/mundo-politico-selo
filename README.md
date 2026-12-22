@@ -11,7 +11,7 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
-![version](https://img.shields.io/badge/version-0.1.0--beta-orange) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependencies](https://img.shields.io/badge/runtime-standard_library_only-success) ![record](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
+![version](https://img.shields.io/badge/version-0.1.1--beta-orange) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-informational) ![dependencies](https://img.shields.io/badge/runtime-standard_library_only-success) ![record](https://img.shields.io/badge/record-append--only_SHA--256_chain-6f42c1)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18567/badge)](https://www.bestpractices.dev/projects/18567)
 
 </div>
@@ -41,7 +41,7 @@
 | Answers of the check | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Day anchor | Merkle root of the day, stamped with OpenTimestamps (Bitcoin) by `carimbar.py` |
 | Runtime | Python 3.11+, standard library only; `pytest` for the tests; `ots` or `uvx` for the stamps |
-| Version | 0.1.0, beta, no release |
+| Version | 0.1.1, beta, no release |
 
 ## Quick start
 
@@ -69,7 +69,7 @@ cadeia: íntegra
 NÃO REGISTRADO
 ```
 
-Without `--html`, the same command with the address of a published article downloads the page, canonicalizes the part between the markers `<!--selo:ini-->` and `<!--selo:fim-->` and compares it with the record. Exit code: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 broken chain (reported when nothing else failed). If a stamp file exists for the day and neither `ots` nor `uvx` is installed, the script stops with a Python error after printing the answer, and its exit code is then 1.
+Without `--html`, the same command with the address of a published article downloads the page, canonicalizes the part between the markers `<!--selo:ini-->` and `<!--selo:fim-->` and compares it with the record. Exit code: 0 `INALTERADO`, 1 `ALTERADO`, 2 `NÃO REGISTRADO`, 3 `DESATUALIZADO`, 4 broken chain or a day root that differs from the stamped one (reported when nothing else failed). If a stamp file exists for the day and neither `ots` nor `uvx` is installed, the script stops with a Python error after printing the answer, and its exit code is then 1.
 
 <p align="center">
   <picture>
@@ -111,13 +111,13 @@ The counts of 58, 60 and 52 digits out of 64 are a property of SHA-256 on this o
 |---|---|
 | `INALTERADO` means the canonical HTML of the checked text has the hash registered for the last version of that address; the plain-text hash is stored but not compared | That the article is true, balanced or complete, or that the page stayed the same between two checks; nothing here reads or judges content |
 | A correction is a new version with a non-empty reason and the hash of the previous one; an older version is recognized (`DESATUALIZADO`) | That the stamp reported belongs to that older version: the verifier reports the stamp of the day of the last registered version |
-| A line edited in place without recomputing its own hash is flagged by the chain check | That the chain check catches an edit whose line hash is recomputed: a rewrite of the last line, of the whole file, or the removal of the last lines all pass it, and only the stamped day root differs. `verificar.py` runs `ots verify` on the stamp but does not recompute the day root and compare it with `carimbos/<day>.root` |
+| A line edited in place without recomputing its own hash is flagged by the chain check | That the chain check catches an edit whose line hash is recomputed: a rewrite of the last line, of the whole file, or the removal of the last lines all pass it, and only the stamped day root differs. `verificar.py` does recompute the day root and compare it with `carimbos/<day>.root` (exit code 4 when they differ or the file is missing), and then runs `ots verify` on the stamp; a rewrite that also replaces the `.root` file is caught only by that last step, whose result does not change the answer |
 | `registrado_em` is written by the registrar's clock | That it is validated, or that the portal registers every article at publication time: only a confirmed stamp of the day's root, compared with the root recomputed from the record, bounds when the record existed |
 | Neutral edits (table above) do not change the hash | That every reformatting is neutral: whitespace between two tags and attribute order can change it, the canonical form drops what it filters (such as the attribute `hidden`) and does not re-escape text, so `&lt;b&gt;` and `<b>` in a body give the same canonical HTML |
 | Only the names of the metadata fields are checked against the allow-list | That the content of those fields is validated (a list of sources, a hash, a correction reason) |
 | The verifier prints the result of `ots verify` beside its answer | That the stamp was valid: the answer does not depend on that result |
 
-Until the portal's pages carry the markers `<!--selo:ini-->` and `<!--selo:fim-->`, `verificar.py` hashes the whole page and says so; the hash may then differ from the registered one (open item P2 in the code). The pictures and numbers above come from a synthetic article and say nothing about any registered article.
+Until the portal's pages carry the markers `<!--selo:ini-->` and `<!--selo:fim-->`, `verificar.py` hashes the whole page and says so; the hash may then differ from the registered one (the portal does not add them yet). The pictures and numbers above come from a synthetic article and say nothing about any registered article.
 
 ## Integrity
 
@@ -136,7 +136,8 @@ The chain and the day root can be recomputed offline by anyone from `registro/re
 selo/canonico.py     canonical form and the two hashes
 selo/registro.py     append, chain check, day root, allow-list
 verificar.py         one-command check of an article
-carimbar.py          writes and stamps the day root
+carimbar.py          writes and stamps the day root (only a finished UTC day)
+anexo.py            CI guard: the record only grows
 run_all.py           tests, then the chain check
 registro/            the record (created by the first entry)
 carimbos/            day roots and their OpenTimestamps proofs
@@ -165,14 +166,14 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) (also in [Português](docs/community/C
 
 ## Citation
 
-Version 0.1.0 is a beta without a DOI: cite the repository and the version. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) and [`.zenodo.json`](.zenodo.json).
+Version 0.1.1 is a beta without a DOI: cite the repository and the version. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff), [`codemeta.json`](codemeta.json) and [`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @software{flores_mundo_politico_selo,
   author  = {Flores, Carlos Ulisses},
   title   = {Selo verificável do Mundo Político},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/ulissesflores/mundo-politico-selo},
   license = {MIT}
 }
@@ -180,7 +181,7 @@ Version 0.1.0 is a beta without a DOI: cite the repository and the version. Mach
 
 ## License
 
-Code and documentation: [MIT](LICENSE). The Codex Hash Research Laboratory mark is the one exception, see [`NOTICE`](NOTICE).
+Code and documentation: [MIT](LICENSE). The Codex Hash Research Laboratory mark is a mark of Codex Hash Ltda.: its two image files are MIT-licensed with the repository, which grants no right to use the mark for another work. See [`NOTICE`](NOTICE).
 
 ## Anchor references
 

@@ -13,20 +13,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: pip install pytest
       # 1) integridade do registro commitado (cadeia); 2) testes
       - run: python run_all.py
-      # registro só pode crescer: nenhuma linha antiga muda ou some
+      # registro só pode crescer: nenhuma linha antiga muda ou some (precisa do histórico inteiro)
       - name: registro append-only
+        env:
+          BASE_PR: ${{ github.base_ref }}
+          ANTES: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && git rev-parse HEAD~1 >/dev/null 2>&1; then
-            git show HEAD~1:registro/registro.jsonl > /tmp/antes.jsonl 2>/dev/null || : > /tmp/antes.jsonl
-            n=$(wc -l < /tmp/antes.jsonl)
-            head -n "$n" registro/registro.jsonl 2>/dev/null | cmp - /tmp/antes.jsonl
-          fi
+          if [ -n "$BASE_PR" ]; then base="origin/$BASE_PR"; else base="$ANTES"; fi
+          case "$base" in ""|0000000000000000000000000000000000000000) base="origin/main";; esac
+          python3 anexo.py "$base"
   lint:
     runs-on: ubuntu-latest
     steps:
