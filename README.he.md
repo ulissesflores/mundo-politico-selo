@@ -43,7 +43,7 @@
 | תשובות הבדיקה | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | עיגון יומי | שורש Merkle יומי, מוחתם ב-OpenTimestamps (Bitcoin) על ידי `carimbar.py` |
 | הרצה | Python 3.11+, ספרייה סטנדרטית בלבד; `pytest` לבדיקות; `ots` או `uvx` לחותמות זמן |
-| גרסה | 0.1.1, בטא, טרם פורסמה מהדורה |
+| גרסה | 0.1.1, בטא, טרום-פרסום ללא DOI |
 
 ## התחלה מהירה
 

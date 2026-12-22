@@ -41,7 +41,7 @@
 | Answers of the check | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Day anchor | Merkle root of the day, stamped with OpenTimestamps (Bitcoin) by `carimbar.py` |
 | Runtime | Python 3.11+, standard library only; `pytest` for the tests; `ots` or `uvx` for the stamps |
-| Version | 0.1.1, beta, no release |
+| Version | 0.1.1, beta, pre-release without a DOI |
 
 ## Quick start
 

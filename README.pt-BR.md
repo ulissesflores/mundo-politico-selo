@@ -41,7 +41,7 @@
 | Respostas da verificação | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Âncora do dia | Raiz de Merkle do dia, carimbada com OpenTimestamps (Bitcoin) por `carimbar.py` |
 | Execução | Python 3.11+, só biblioteca padrão; `pytest` para os testes; `ots` ou `uvx` para os carimbos |
-| Versão | 0.1.1, beta, sem release |
+| Versão | 0.1.1, beta, pré-lançamento sem DOI |
 
 ## Início rápido
 
