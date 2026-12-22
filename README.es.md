@@ -41,7 +41,7 @@
 | Respuestas de la verificación | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Ancla del día | Raíz de Merkle del día, con sello de tiempo de OpenTimestamps (Bitcoin) puesto por `carimbar.py` |
 | Ejecución | Python 3.11+, solo biblioteca estándar; `pytest` para las pruebas; `ots` o `uvx` para los sellos de tiempo |
-| Versión | 0.1.1, beta, sin release |
+| Versión | 0.1.1, beta, versión previa sin DOI |
 
 ## Inicio rápido
 

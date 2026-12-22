@@ -41,7 +41,7 @@
 | Risposte della verifica | `INALTERADO`, `ALTERADO`, `DESATUALIZADO`, `NÃO REGISTRADO` |
 | Àncora del giorno | Radice di Merkle del giorno, con marca temporale OpenTimestamps (Bitcoin) apposta da `carimbar.py` |
 | Esecuzione | Python 3.11+, solo libreria standard; `pytest` per i test; `ots` o `uvx` per le marche temporali |
-| Versione | 0.1.1, beta, nessuna release |
+| Versione | 0.1.1, beta, pre-rilascio senza DOI |
 
 ## Avvio rapido
 
