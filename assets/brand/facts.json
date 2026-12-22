@@ -1,0 +1,32 @@
+{
+  "rows": {
+    "endings": 0,
+    "spaces": 0,
+    "scripts": 0,
+    "attrs": 0,
+    "nfd": 0,
+    "newline": 58,
+    "letter": 60,
+    "digit": 52
+  },
+  "rows_text": {
+    "endings": 0,
+    "spaces": 0,
+    "scripts": 0,
+    "attrs": 0,
+    "nfd": 0,
+    "newline": 0,
+    "letter": 58,
+    "digit": 61
+  },
+  "neutral_kept": 5,
+  "neutral_total": 5,
+  "content_changed": 2,
+  "content_total": 2,
+  "tamper_flagged": 3,
+  "tamper_total": 3,
+  "allow_list": 9,
+  "stored_fields": 16,
+  "hash_hex_digits": 64,
+  "hashes_per_version": 2
+}
